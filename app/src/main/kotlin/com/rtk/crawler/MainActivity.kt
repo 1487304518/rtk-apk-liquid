@@ -76,11 +76,11 @@ import com.kyant.backdrop.effects.vibrancy
 import java.io.File
 import java.util.Locale
 
-private val Ink = Color(0xFF2A2E4E)
-private val Muted = Color(0xFF687096)
-private val Accent = Color(0xFF627CD6)
-private val StopInk = Color(0xFF7E3E5C)
-private val BadgeInk = Color(0xFF7C602C)
+private val Ink = Color(0xFFFFFFFF)
+private val Muted = Color(0xFFD5DCFF)
+private val Accent = Color(0xFF8FB4FF)
+private val StopInk = Color(0xFFFFD6E6)
+private val BadgeInk = Color(0xFFFFF0B8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -190,9 +190,9 @@ private fun RtkLiquidGlassScreen() {
         }
     }
 
-    // 底层虹彩背景作为 Backdrop 采样源
+    // 底层高饱和极光虹彩背景作为 Backdrop 采样源（深色底能让液态玻璃折射与高光清晰可见）
     val backdrop = rememberLayerBackdrop {
-        drawRect(Color(0xFFE4EEFF))
+        drawRect(Color(0xFF283058))
         drawContent()
     }
 
@@ -215,7 +215,7 @@ private fun RtkLiquidGlassScreen() {
             GlassCard(
                 backdrop = backdrop,
                 cornerRadius = 28.dp,
-                surfaceColor = Color.White.copy(alpha = 0.42f)
+                surfaceColor = Color.White.copy(alpha = 0.16f)
             ) {
                 Row(
                     modifier = Modifier
@@ -273,9 +273,9 @@ private fun RtkLiquidGlassScreen() {
                                 text = if (allHidden) "🙈 已隐藏" else "👁 隐藏隐私",
                                 textColor = if (allHidden) Accent else StopInk,
                                 surfaceColor = if (allHidden) {
-                                    Color(0xFFE8F0FF).copy(alpha = 0.58f)
+                                    Color(0xFF6E8EFF).copy(alpha = 0.38f)
                                 } else {
-                                    Color(0xFFFFE4EE).copy(alpha = 0.58f)
+                                    Color(0xFFFF7AA8).copy(alpha = 0.38f)
                                 },
                                 onClick = {
                                     val hideNow = !allHidden
@@ -296,7 +296,7 @@ private fun RtkLiquidGlassScreen() {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFFFFF8E0).copy(alpha = 0.72f))
+                                .background(Color(0xFFFFD56B).copy(alpha = 0.24f))
                                 .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(14.dp))
                                 .padding(horizontal = 10.dp, vertical = 3.dp)
                         ) {
@@ -340,7 +340,7 @@ private fun RtkLiquidGlassScreen() {
             GlassCard(
                 backdrop = backdrop,
                 cornerRadius = 24.dp,
-                surfaceColor = Color.White.copy(alpha = 0.36f)
+                surfaceColor = Color.White.copy(alpha = 0.14f)
             ) {
                 Column(
                     modifier = Modifier
@@ -360,7 +360,7 @@ private fun RtkLiquidGlassScreen() {
                                 backdrop = backdrop,
                                 text = if (accountHidden) "显示" else "隐藏",
                                 textColor = Accent,
-                                surfaceColor = Color.White.copy(alpha = 0.55f),
+                                surfaceColor = Color.White.copy(alpha = 0.22f),
                                 onClick = {
                                     accountHidden = !accountHidden
                                     prefs.edit().putBoolean("hide_account", accountHidden).apply()
@@ -381,7 +381,7 @@ private fun RtkLiquidGlassScreen() {
                                 backdrop = backdrop,
                                 text = if (passwordHidden) "显示" else "隐藏",
                                 textColor = Accent,
-                                surfaceColor = Color.White.copy(alpha = 0.55f),
+                                surfaceColor = Color.White.copy(alpha = 0.22f),
                                 onClick = { passwordHidden = !passwordHidden }
                             )
                         }
@@ -437,7 +437,7 @@ private fun RtkLiquidGlassScreen() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.42f))
+                            .background(Color.White.copy(alpha = 0.14f))
                             .border(1.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
                             .clickable { autoPublish = !autoPublish }
                             .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -584,7 +584,7 @@ private fun RtkLiquidGlassScreen() {
                     backdrop = backdrop,
                     text = "🧹 清理缓存",
                     textColor = Ink,
-                    surfaceColor = Color.White.copy(alpha = 0.48f),
+                    surfaceColor = Color.White.copy(alpha = 0.18f),
                     modifier = Modifier.weight(1f),
                     onClick = {
                         val removed = deleteDirChildren(File(context.filesDir, "media"))
@@ -602,7 +602,7 @@ private fun RtkLiquidGlassScreen() {
                     backdrop = backdrop,
                     text = "🔄 重查重复/失败",
                     textColor = Ink,
-                    surfaceColor = Color.White.copy(alpha = 0.48f),
+                    surfaceColor = Color.White.copy(alpha = 0.18f),
                     modifier = Modifier.weight(1f),
                     onClick = {
                         var reset = 0
@@ -620,7 +620,7 @@ private fun RtkLiquidGlassScreen() {
                     backdrop = backdrop,
                     text = "✕ 清日志",
                     textColor = Muted,
-                    surfaceColor = Color.White.copy(alpha = 0.44f),
+                    surfaceColor = Color.White.copy(alpha = 0.15f),
                     onClick = {
                         logs.clear()
                         statusText = "日志已清空"
@@ -632,7 +632,7 @@ private fun RtkLiquidGlassScreen() {
             GlassCard(
                 backdrop = backdrop,
                 cornerRadius = 24.dp,
-                surfaceColor = Color.White.copy(alpha = 0.38f)
+                surfaceColor = Color.White.copy(alpha = 0.15f)
             ) {
                 Column(
                     modifier = Modifier
@@ -655,7 +655,7 @@ private fun RtkLiquidGlassScreen() {
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.55f))
+                                .background(Color.White.copy(alpha = 0.16f))
                                 .border(1.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 9.dp, vertical = 3.dp)
                         ) {
@@ -674,7 +674,7 @@ private fun RtkLiquidGlassScreen() {
                             .fillMaxWidth()
                             .heightIn(min = 240.dp, max = 320.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color.White.copy(alpha = 0.52f))
+                            .background(Color.Black.copy(alpha = 0.22f))
                             .border(1.dp, Color.White.copy(alpha = 0.82f), RoundedCornerShape(16.dp))
                             .verticalScroll(logScrollState)
                             .padding(11.dp)
@@ -716,14 +716,20 @@ private fun StatGlassTile(
                 shape = { shape },
                 effects = {
                     vibrancy()
-                    blur(8.dp.toPx())
-                    lens(10.dp.toPx(), 18.dp.toPx())
+                    blur(4.dp.toPx())
+                    lens(14.dp.toPx(), 26.dp.toPx(), true)
                 },
                 onDrawSurface = {
-                    drawRect(Color.White.copy(alpha = 0.42f))
+                    drawRect(Color.White.copy(alpha = 0.16f))
                 }
             )
-            .border(1.dp, Color.White.copy(alpha = 0.82f), shape)
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.65f), Color.White.copy(alpha = 0.18f))
+                ),
+                shape = shape
+            )
             .padding(horizontal = 10.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -758,14 +764,24 @@ private fun GlassCard(
                 shape = { shape },
                 effects = {
                     vibrancy()
-                    blur(10.dp.toPx())
-                    lens(18.dp.toPx(), 32.dp.toPx(), true)
+                    blur(5.dp.toPx())
+                    lens(22.dp.toPx(), 42.dp.toPx(), true)
                 },
                 onDrawSurface = {
                     drawRect(surfaceColor)
                 }
             )
-            .border(1.2.dp, Color.White.copy(alpha = 0.82f), shape)
+            .border(
+                width = 1.2.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.72f),
+                        Color.White.copy(alpha = 0.18f),
+                        Color.White.copy(alpha = 0.42f)
+                    )
+                ),
+                shape = shape
+            )
     ) {
         content()
     }
@@ -833,7 +849,7 @@ private fun GlassInputRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.48f))
+            .background(Color.White.copy(alpha = 0.14f))
             .border(1.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(16.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -842,7 +858,7 @@ private fun GlassInputRow(
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
-                    color = Color(0xFF9AA2C2),
+                    color = Color(0xFFB7C0EA),
                     fontSize = 13.5.sp
                 )
             }
@@ -871,12 +887,13 @@ private fun LiquidMeshBackground(modifier: Modifier = Modifier) {
         val h = size.height
         val maxSide = maxOf(w, h)
 
+        // 高对比度极光深蓝紫底色，让液态玻璃边缘透镜折射与色彩溢出非常明显
         drawRect(
             brush = Brush.linearGradient(
                 colors = listOf(
-                    Color(0xFFE4EEFF),
-                    Color(0xFFEEE8FF),
-                    Color(0xFFF8ECF8)
+                    Color(0xFF1F2A56),
+                    Color(0xFF3A286E),
+                    Color(0xFF1D3962)
                 ),
                 start = Offset.Zero,
                 end = Offset(w, h)
@@ -885,42 +902,42 @@ private fun LiquidMeshBackground(modifier: Modifier = Modifier) {
 
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFADCEFF).copy(alpha = 0.65f), Color.Transparent),
-                center = Offset(w * 0.14f, h * 0.08f),
-                radius = maxSide * 0.56f
-            ),
-            radius = maxSide * 0.56f,
-            center = Offset(w * 0.14f, h * 0.08f)
-        )
-
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFCEBAFF).copy(alpha = 0.62f), Color.Transparent),
-                center = Offset(w * 0.90f, h * 0.22f),
+                colors = listOf(Color(0xFF4CA8FF).copy(alpha = 0.85f), Color.Transparent),
+                center = Offset(w * 0.15f, h * 0.10f),
                 radius = maxSide * 0.52f
             ),
             radius = maxSide * 0.52f,
-            center = Offset(w * 0.90f, h * 0.22f)
+            center = Offset(w * 0.15f, h * 0.10f)
         )
 
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFFFD0E6).copy(alpha = 0.60f), Color.Transparent),
-                center = Offset(w * 0.16f, h * 0.72f),
-                radius = maxSide * 0.54f
+                colors = listOf(Color(0xFFA26BFF).copy(alpha = 0.82f), Color.Transparent),
+                center = Offset(w * 0.88f, h * 0.24f),
+                radius = maxSide * 0.48f
             ),
-            radius = maxSide * 0.54f,
-            center = Offset(w * 0.16f, h * 0.72f)
+            radius = maxSide * 0.48f,
+            center = Offset(w * 0.88f, h * 0.24f)
         )
 
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color(0xFFB8E0FF).copy(alpha = 0.55f), Color.Transparent),
-                center = Offset(w * 0.85f, h * 0.88f),
+                colors = listOf(Color(0xFFFF78B4).copy(alpha = 0.72f), Color.Transparent),
+                center = Offset(w * 0.18f, h * 0.68f),
                 radius = maxSide * 0.50f
             ),
             radius = maxSide * 0.50f,
-            center = Offset(w * 0.85f, h * 0.88f)
+            center = Offset(w * 0.18f, h * 0.68f)
+        )
+
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color(0xFF4BE2F2).copy(alpha = 0.68f), Color.Transparent),
+                center = Offset(w * 0.84f, h * 0.86f),
+                radius = maxSide * 0.46f
+            ),
+            radius = maxSide * 0.46f,
+            center = Offset(w * 0.84f, h * 0.86f)
         )
     }
 }

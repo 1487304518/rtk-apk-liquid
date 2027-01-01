@@ -134,14 +134,9 @@ class Pipeline {
         if ("no_media".equals(status) || "skipped".equals(status)) {
             return "skip";
         }
-        String localPid = row.optString("publish_id", "");
         if ("published".equals(status)) {
-            if (!remoteIndexLoaded) return "skip";
-            if ((!localPid.isEmpty() && remoteWorkIds.contains(localPid))
-                    || isPublishedOnRemote(meta, title)) {
-                return "skip";
-            }
-            Logger.log("软天空未检测到该作品（可能已删除），允许重新搬运 " + sourceKey);
+            // 已发布作品可能仍在审核中，不在公开列表里，不重复提交
+            return "skip";
         } else if ("duplicate".equals(status)) {
             // 以前的本地重复标记可能存在误判，每次运行都重新以软天空为准核对
             Logger.log("重新从软天空核对之前标为重复的作品 " + sourceKey);
@@ -511,7 +506,16 @@ class Pipeline {
 
         Logger.log("提交发布…");
         JSONObject resp = api.publishForm(form);
-        if (resp.optInt("code", -1) != 0) {
+        int respCode = resp.optInt("code", -1);
+        String respCodeStr = resp.optString("code", "");
+        if (respCode == 9106 || "9106".equals(respCodeStr)) {
+            db.setStatus(rowId, "published", "软天空确认已上传(9106)", null);
+            rememberRemotePublished("", meta, apkInfo, title);
+            cleanupWorkFiles(rowId, media, row.optString("apk_path", ""));
+            Logger.log("软天空确认已存在(9106)，跳过并清理缓存 " + row.optString("source_key"));
+            return "duplicate";
+        }
+        if (respCode != 0) {
             String note = "发布失败: " + Api.head(resp.toString());
             db.setStatus(rowId, "failed", note, null);
             throw new ApiException(note);
@@ -606,8 +610,8 @@ class Pipeline {
             }
             remoteIndexLoaded = true;
             Logger.log("已从软天空同步自己已发布作品 " + total + " 条"
-                    + "（md5=" + remoteMd5.size()
-                    + "，sha1=" + remoteSha1.size()
+                    + "（标题=" + remoteTitleExact.size()
+                    + "，md5=" + remoteMd5.size()
                     + "，包名+版本=" + remotePkgVer.size() + "）");
         } catch (RateLimitException e) {
             Logger.log("同步软天空已发布列表触发限流，本次暂跳过远程查重：" + e.getMessage());
@@ -625,7 +629,7 @@ class Pipeline {
         if (!md5.isEmpty()) remoteMd5.add(md5);
         if (!sha1.isEmpty()) remoteSha1.add(sha1);
         if (!pkg.isEmpty() && !ver.isEmpty()) remotePkgVer.add(pkg + "|" + ver);
-        if (!title.isEmpty()) remoteTitleExact.add(title.trim());
+        if (!title.isEmpty()) remoteTitleExact.add(title.replaceAll("\s+", " ").trim().toLowerCase(Locale.US));
     }
 
     private void rememberRemotePublished(String pid, JSONObject meta, JSONObject apkInfo, String title) {
@@ -638,23 +642,19 @@ class Pipeline {
         if (!md5.isEmpty()) remoteMd5.add(md5);
         if (!sha1.isEmpty()) remoteSha1.add(sha1);
         if (!pkg.isEmpty() && !ver.isEmpty()) remotePkgVer.add(pkg + "|" + ver);
-        if (!name.isEmpty()) remoteTitleExact.add(name);
+        if (!name.isEmpty()) remoteTitleExact.add(name.replaceAll("\s+", " ").trim().toLowerCase(Locale.US));
     }
 
-    /** 精确对比软天空站内已发布作品：仅在 md5、sha1 或「包名+版本号」一致时判重。 */
+    /**
+     * 精确对比软天空站内已发布作品：
+     * 部分 UP 主不同作品会共用相同的壳包名/版本号或模板 APK 元数据，
+     * 直接按 md5/sha1/包名+版本 拦截会把没发过的不同作品误判为已发布。
+     * 因此这里只按「归一化标题全等」拦截；真正的重复上传由软天空服务端 code=9106 兜底。
+     */
     private boolean isPublishedOnRemote(JSONObject meta, String title) {
-        String md5 = s(meta, "md5").toLowerCase(Locale.US);
-        String sha1 = s(meta, "sha1").toLowerCase(Locale.US);
-        String pkg = s(meta, "packageName").toLowerCase(Locale.US);
-        String ver = s(meta, "versionCode");
-        if (!md5.isEmpty() && remoteMd5.contains(md5)) return true;
-        if (!sha1.isEmpty() && remoteSha1.contains(sha1)) return true;
-        if (!pkg.isEmpty() && !ver.isEmpty() && remotePkgVer.contains(pkg + "|" + ver)) return true;
-        // 仅当完全没有指纹字段时，才用完整标题全等兜底
-        if (md5.isEmpty() && sha1.isEmpty() && (pkg.isEmpty() || ver.isEmpty())) {
-            String t = firstNonEmpty(s(meta, "varName"), title == null ? "" : title).trim();
-            if (!t.isEmpty() && remoteTitleExact.contains(t)) return true;
-        }
+        String t = firstNonEmpty(s(meta, "varName"), title == null ? "" : title)
+                .replaceAll("\s+", " ").trim().toLowerCase(Locale.US);
+        if (!t.isEmpty() && remoteTitleExact.contains(t)) return true;
         return false;
     }
 
